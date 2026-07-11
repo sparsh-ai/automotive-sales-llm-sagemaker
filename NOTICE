@@ -1,0 +1,11 @@
+Automotive Sales LLM on Amazon SageMaker AI
+Copyright 2026 Sparsh Agarwal
+
+This product references Qwen3 4B by Alibaba Cloud. Qwen3 4B is licensed under the Apache License,
+Version 2.0. Model weights are not redistributed by this repository.
+
+The fictional dealership dataset under data/ is dedicated to the public domain under CC0-1.0.
+It contains no client, customer, or Upwork posting data.
+
+Amazon Web Services, AWS, and Amazon SageMaker are trademarks of Amazon.com, Inc. or its
+affiliates. This independent reference implementation is not endorsed by AWS.
