@@ -68,20 +68,3 @@ def test_invoke_prompt_sets_inference_component_header_when_provided() -> None:
     assert payload["messages"][0]["content"].endswith("/no_think")
     assert payload["temperature"] == 0
     assert payload["stream"] is False
-
-
-def test_invoke_prompt_can_use_openai_payload_without_component_header() -> None:
-    client = FakeRuntimeClient()
-
-    invoke_prompt(
-        client=client,
-        endpoint_name="qwen-merged",
-        prompt="Summarize this",
-        openai_compatible=True,
-    )
-
-    assert client.request is not None
-    assert "InferenceComponentName" not in client.request
-    payload = json.loads(client.request["Body"])
-    assert payload["model"] == "/opt/ml/model"
-    assert "messages" in payload

@@ -176,7 +176,6 @@ def main() -> None:
                     endpoint_name=endpoint_name,
                     inference_component_name=component_name,
                     prompt=prompt,
-                    openai_compatible=args.merged_model,
                 )
                 handle.write(
                     json.dumps(

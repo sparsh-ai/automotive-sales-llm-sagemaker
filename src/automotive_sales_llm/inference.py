@@ -21,10 +21,9 @@ def invoke_prompt(
     endpoint_name: str,
     prompt: str,
     inference_component_name: str | None = None,
-    openai_compatible: bool = False,
 ) -> str:
     """Invoke a Qwen JumpStart-compatible endpoint and return only the JSON answer."""
-    if inference_component_name or openai_compatible:
+    if inference_component_name:
         payload = {
             "model": "/opt/ml/model",
             "messages": [{"role": "user", "content": f"{prompt}\n/no_think"}],
