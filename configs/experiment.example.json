@@ -1,0 +1,12 @@
+{
+  "model_id": "huggingface-reasoning-qwen3-4b",
+  "region": "us-east-1",
+  "epochs": 3,
+  "training_price_usd_per_million": 0.5,
+  "total_budget_usd": 10.0,
+  "model_package_group": "automotive-sales-qwen3",
+  "training_s3_uri": "s3://sagemaker-us-east-1-111122223333/automotive-sales/data/train.jsonl",
+  "validation_s3_uri": "s3://sagemaker-us-east-1-111122223333/automotive-sales/data/validation.jsonl",
+  "output_s3_uri": "s3://sagemaker-us-east-1-111122223333/automotive-sales/output/",
+  "role_arn": "arn:aws:iam::111122223333:role/service-role/SageMaker-AutomotiveSales-ExecutionRole"
+}
