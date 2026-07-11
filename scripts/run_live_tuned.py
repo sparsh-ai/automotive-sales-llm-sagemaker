@@ -68,8 +68,10 @@ def main() -> None:
 
     sagemaker_session = Session(boto_session=session, default_bucket=bucket)
     model_package = ModelPackage.get(
-        model_package_name=package_arn, sagemaker_session=sagemaker_session
+        model_package_name=package_arn, session=session, region=REGION
     )
+    if model_package is None:
+        raise RuntimeError("The output model package could not be resolved")
     builder = ModelBuilder(
         model=model_package,
         role_arn=role_arn,
