@@ -48,3 +48,17 @@ def test_invoke_prompt_accepts_openai_chat_completion_object() -> None:
     output = invoke_prompt(client=client, endpoint_name="qwen-test", prompt="Reply")
 
     assert output == '{"task":"personalized_response"}'
+
+
+def test_invoke_prompt_sets_inference_component_header_when_provided() -> None:
+    client = FakeRuntimeClient()
+
+    invoke_prompt(
+        client=client,
+        endpoint_name="qwen-test",
+        inference_component_name="qwen-tuned-component",
+        prompt="Summarize this",
+    )
+
+    assert client.request is not None
+    assert client.request["InferenceComponentName"] == "qwen-tuned-component"

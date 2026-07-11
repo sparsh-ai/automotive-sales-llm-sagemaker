@@ -93,13 +93,17 @@ def main() -> None:
             wait=True,
         )
         deployed_at = datetime.now(UTC)
+        component_name = _inference_component_name(sm, endpoint_name)
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
         with OUTPUT.open("w", encoding="utf-8") as handle:
             for index, (prompt, manifest) in enumerate(zip(prompts, manifests, strict=True), 1):
                 if (datetime.now(UTC) - deployed_at).total_seconds() > MAX_LIVE_SECONDS:
                     raise TimeoutError("Tuned evaluation exceeded its one-hour endpoint window")
                 output = invoke_prompt(
-                    client=runtime, endpoint_name=endpoint_name, prompt=prompt
+                    client=runtime,
+                    endpoint_name=endpoint_name,
+                    inference_component_name=component_name,
+                    prompt=prompt,
                 )
                 handle.write(
                     json.dumps(
@@ -139,6 +143,7 @@ def main() -> None:
                     cleanup["endpoint"] = "deleted_and_verified"
                     break
                 time.sleep(10)
+        _delete_inference_components(sm, endpoint_name, cleanup)
 
         finished = datetime.now(UTC)
         output_sha256 = (
@@ -180,13 +185,17 @@ def _delete_inference_components(
     """Delete every inference component before deleting its endpoint."""
     client = sm
     try:
-        response = client.list_inference_components(EndpointNameEquals=endpoint_name)
+        response = client.list_inference_components(NameContains=endpoint_name)
         names = [
             item["InferenceComponentName"]
             for item in response.get("InferenceComponents", [])
+            if item.get("EndpointName") == endpoint_name
         ]
         for name in names:
-            client.delete_inference_component(InferenceComponentName=name)
+            try:
+                client.delete_inference_component(InferenceComponentName=name)
+            except client.exceptions.ClientError:
+                continue
         for name in names:
             for _ in range(90):
                 try:
@@ -198,6 +207,27 @@ def _delete_inference_components(
     except client.exceptions.ClientError as exc:
         code = exc.response.get("Error", {}).get("Code", "ClientError")
         cleanup["inference_components"] = f"not_deleted:{code}"
+
+
+def _inference_component_name(sm: object, endpoint_name: str) -> str:
+    """Return the live adapter component required by InvokeEndpoint."""
+    response = sm.list_inference_components(EndpointNameEquals=endpoint_name)
+    items = [
+        item
+        for item in response.get("InferenceComponents", [])
+        if item.get("InferenceComponentStatus") == "InService"
+    ]
+    if not items:
+        raise RuntimeError("The tuned endpoint has no InService inference component")
+    adapter = next(
+        (
+            item
+            for item in items
+            if str(item.get("InferenceComponentName", "")).endswith("-adapter")
+        ),
+        items[0],
+    )
+    return str(adapter["InferenceComponentName"])
 
 
 if __name__ == "__main__":

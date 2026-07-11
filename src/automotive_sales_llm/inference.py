@@ -15,7 +15,13 @@ class RuntimeClient(Protocol):
     def invoke_endpoint(self, **kwargs: Any) -> dict[str, object]: ...
 
 
-def invoke_prompt(*, client: RuntimeClient, endpoint_name: str, prompt: str) -> str:
+def invoke_prompt(
+    *,
+    client: RuntimeClient,
+    endpoint_name: str,
+    prompt: str,
+    inference_component_name: str | None = None,
+) -> str:
     """Invoke a Qwen JumpStart-compatible endpoint and return only the JSON answer."""
     payload = {
         "inputs": f"{prompt}\n/no_think",
@@ -25,12 +31,15 @@ def invoke_prompt(*, client: RuntimeClient, endpoint_name: str, prompt: str) -> 
             "return_full_text": False,
         },
     }
-    response = client.invoke_endpoint(
-        EndpointName=endpoint_name,
-        ContentType="application/json",
-        Accept="application/json",
-        Body=json.dumps(payload),
-    )
+    request: dict[str, object] = {
+        "EndpointName": endpoint_name,
+        "ContentType": "application/json",
+        "Accept": "application/json",
+        "Body": json.dumps(payload),
+    }
+    if inference_component_name:
+        request["InferenceComponentName"] = inference_component_name
+    response = client.invoke_endpoint(**request)
     body = response.get("Body")
     if body is None or not hasattr(body, "read"):
         raise ValueError("Endpoint response is missing a readable Body")
