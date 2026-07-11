@@ -18,6 +18,10 @@ from sagemaker.serve.model_builder import ModelBuilder
 from automotive_sales_llm.inference import invoke_prompt
 
 REGION = "us-east-1"
+IMAGE_URI = (
+    "763104351884.dkr.ecr.us-east-1.amazonaws.com/"
+    "djl-inference:0.36.0-lmi24.0.0-cu129"
+)
 DEFAULT_INSTANCE_TYPE = "ml.g5.2xlarge"
 ENDPOINT_QUOTA_CODES = {
     "ml.g5.2xlarge": "L-9614C779",
@@ -38,7 +42,7 @@ TEST_DATA = Path("data/processed/sft/test.jsonl")
 MANIFEST_DATA = Path("data/processed/manifests/test.jsonl")
 OUTPUT = Path("reports/private/tuned-predictions.jsonl")
 RUN_METADATA = Path("reports/private/tuned-run.json")
-MAX_LIVE_SECONDS = 3_000
+MAX_LIVE_SECONDS = 2_800
 STARTUP_HEALTH_TIMEOUT_SECONDS = 1_200
 
 
@@ -101,6 +105,7 @@ def main() -> None:
     builder = ModelBuilder(
         model=model_package,
         role_arn=role_arn,
+        image_uri=IMAGE_URI,
         instance_type=instance_type,
         sagemaker_session=sagemaker_session,
     )
