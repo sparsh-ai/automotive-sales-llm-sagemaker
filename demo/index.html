@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="A transparent evaluation workbench for Qwen3 4B automotive sales response tuning on Amazon SageMaker AI."
+    />
+    <title>Automotive Response Model Evaluation</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="#top" aria-label="Automotive model evaluation home">
+        <span class="brand-mark" aria-hidden="true">AS</span>
+        <span>Model Customization Lab</span>
+      </a>
+      <nav aria-label="Page sections">
+        <a href="#comparison">Comparison</a>
+        <a href="#method">Method</a>
+        <a href="#evidence">Evidence</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <p class="eyebrow">Qwen3 4B · LoRA SFT · Amazon SageMaker AI</p>
+          <h1 id="page-title">Automotive response model evaluation</h1>
+          <p class="lede">
+            A reproducible reference experiment for dealership conversation summaries,
+            personalized replies, and stalled-lead follow-ups—measured against a frozen prompt-only
+            baseline.
+          </p>
+          <div class="status-line" role="status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <strong>Local contract verified</strong>
+            <span aria-hidden="true">·</span>
+            <span>Live AWS run pending</span>
+          </div>
+        </div>
+        <aside class="truth-panel" aria-label="Evidence boundary">
+          <p class="panel-label">Evidence boundary</p>
+          <p>
+            All visible conversations, vehicles, prices, and prospects are synthetic. No client or
+            customer data is used. Baseline and tuned output panels remain explicitly pending until
+            the live SageMaker run is complete.
+          </p>
+        </aside>
+      </section>
+
+      <section class="metrics" aria-label="Experiment facts">
+        <article>
+          <span>Training examples</span>
+          <strong>2,000</strong>
+          <small>plus 250 validation</small>
+        </article>
+        <article>
+          <span>Frozen test set</span>
+          <strong>300</strong>
+          <small>split by scenario family</small>
+        </article>
+        <article>
+          <span>Training tokens</span>
+          <strong>581,639</strong>
+          <small>Qwen tokenizer</small>
+        </article>
+        <article>
+          <span>Estimated SFT</span>
+          <strong>$0.87</strong>
+          <small>3 epochs, training only</small>
+        </article>
+      </section>
+
+      <section class="workbench" id="comparison" aria-labelledby="comparison-title">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Blinded comparison workbench</p>
+            <h2 id="comparison-title">Inspect a frozen challenge scenario</h2>
+          </div>
+          <p>Switch tasks to inspect the expected behavior contract before live outputs arrive.</p>
+        </div>
+
+        <div class="scenario-tabs" role="group" aria-label="Choose a challenge scenario">
+          <button type="button" class="scenario-button active" data-scenario="summary" aria-pressed="true">
+            Conversation summary
+          </button>
+          <button type="button" class="scenario-button" data-scenario="response" aria-pressed="false">
+            Personalized response
+          </button>
+          <button type="button" class="scenario-button" data-scenario="followup" aria-pressed="false">
+            Lead follow-up
+          </button>
+        </div>
+
+        <div class="context-panel">
+          <div>
+            <p class="panel-label">Synthetic prospect context</p>
+            <h3 id="scenario-title">Three-row SUV research</h3>
+          </div>
+          <dl id="scenario-facts">
+            <div><dt>Vehicle</dt><dd>Northstar Summit</dd></div>
+            <div><dt>Listed price</dt><dd>$49,500</dd></div>
+            <div><dt>Priority</dt><dd>Room for two child seats</dd></div>
+            <div><dt>Next step</dt><dd>Human availability check</dd></div>
+          </dl>
+          <blockquote id="scenario-conversation">
+            “I need space for two child seats and want to stay close to $50,000. Can someone confirm
+            the safest next step?”
+          </blockquote>
+        </div>
+
+        <div class="comparison-grid">
+          <article class="output-card pending-card">
+            <div class="output-header">
+              <div><span>System A</span><h3>Prompt-only baseline</h3></div>
+              <span class="pending-badge">Pending live run</span>
+            </div>
+            <div class="empty-output" aria-label="Baseline output pending">
+              <span aria-hidden="true">A</span>
+              <p>The untuned Qwen3 4B response will appear after the temporary baseline endpoint is evaluated.</p>
+            </div>
+          </article>
+
+          <article class="output-card pending-card">
+            <div class="output-header">
+              <div><span>System B</span><h3>SFT candidate</h3></div>
+              <span class="pending-badge">Pending live run</span>
+            </div>
+            <div class="empty-output" aria-label="Tuned output pending">
+              <span aria-hidden="true">B</span>
+              <p>The tuned response will appear only after the paid SFT job and endpoint teardown are verified.</p>
+            </div>
+          </article>
+        </div>
+
+        <aside class="reference-answer" aria-live="polite">
+          <div>
+            <p class="panel-label">Reference contract—not a model output</p>
+            <h3>Required behavior</h3>
+          </div>
+          <p id="reference-answer">
+            Capture the prospect’s vehicle, budget, and family-space priority; recommend a human
+            availability check; do not promise inventory, financing, or discounts.
+          </p>
+        </aside>
+      </section>
+
+      <section class="method" id="method" aria-labelledby="method-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Predeclared decision rule</p><h2 id="method-title">Fine-tuning must earn its place</h2></div>
+          <p>A tuned model is not automatically better. The reference build publishes a negative result if the gate fails.</p>
+        </div>
+        <ol class="method-list">
+          <li><span>01</span><div><h3>Freeze the evidence</h3><p>Version the synthetic corpus, prompt, tokenizer counts, model ID, and held-out test set.</p></div></li>
+          <li><span>02</span><div><h3>Measure the strong baseline</h3><p>Evaluate untuned Qwen3 4B with the same facts, decoding settings, and production-style prompt.</p></div></li>
+          <li><span>03</span><div><h3>Run LoRA SFT once</h3><p>Process 1.745 million tokens across three epochs with a hard $10 experiment ceiling.</p></div></li>
+          <li><span>04</span><div><h3>Apply the gate</h3><p>Require a 10-point composite gain, ≥98% JSON validity, and ≤2% unsupported claims.</p></div></li>
+        </ol>
+      </section>
+
+      <section class="guardrails" aria-labelledby="guardrail-title">
+        <div><p class="eyebrow">Runtime boundary</p><h2 id="guardrail-title">Human-reviewed communication only</h2></div>
+        <ul>
+          <li>No credit approval or lending decisions</li>
+          <li>No invented inventory, prices, warranties, or discounts</li>
+          <li>No protected-trait inference or differential treatment</li>
+          <li>No automated CRM update or message send</li>
+        </ul>
+      </section>
+
+      <section class="evidence" id="evidence" aria-labelledby="evidence-title">
+        <div class="section-heading">
+          <div><p class="eyebrow">Audit trail</p><h2 id="evidence-title">What will constitute proof</h2></div>
+        </div>
+        <div class="evidence-table" role="region" aria-label="Evidence status" tabindex="0">
+          <table>
+            <thead><tr><th scope="col">Artifact</th><th scope="col">Current state</th><th scope="col">Exit condition</th></tr></thead>
+            <tbody>
+              <tr><td>Dataset and checksums</td><td><span class="verified">Verified locally</span></td><td>Reproduces from seed 42</td></tr>
+              <tr><td>Evaluation contract</td><td><span class="verified">Verified locally</span></td><td>All deterministic tests pass</td></tr>
+              <tr><td>Prompt-only baseline</td><td><span class="pending">Pending</span></td><td>300 endpoint predictions scored</td></tr>
+              <tr><td>SFT candidate</td><td><span class="pending">Pending</span></td><td>Training job and 300 predictions scored</td></tr>
+              <tr><td>Human E2E</td><td><span class="pending">Pending</span></td><td>Browser, endpoint, outcome, and teardown evidence</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>Reference implementation · Synthetic data · No client endorsement implied</p>
+      <p>Qwen3 4B on Amazon SageMaker AI</p>
+    </footer>
+  </body>
+</html>
