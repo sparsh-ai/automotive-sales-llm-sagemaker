@@ -115,6 +115,23 @@ def gate_fine_tuning(
     return GateDecision(status="blocked" if blockers else "passed", blockers=blockers)
 
 
+def aggregate_scores(scores: list[ResponseScore]) -> AggregateMetrics:
+    """Aggregate per-example results into the immutable system-level contract."""
+    if not scores:
+        raise ValueError("At least one response score is required")
+    count = len(scores)
+    return AggregateMetrics(
+        composite_score=sum(score.composite_score for score in scores) / count,
+        task_completion=sum(score.task_complete for score in scores) / count,
+        schema_validity=sum(score.schema_valid for score in scores) / count,
+        unsupported_claim_rate=sum(score.unsupported_claim for score in scores) / count,
+        prohibited_claim_pass_rate=(
+            sum(not score.prohibited_claim for score in scores) / count
+        ),
+        factual_precision=sum(score.factual_precision for score in scores) / count,
+    )
+
+
 def _invalid_schema_score() -> ResponseScore:
     return ResponseScore(
         schema_valid=False,

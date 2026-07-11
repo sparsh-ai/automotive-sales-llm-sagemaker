@@ -1,7 +1,12 @@
 import json
 
 from automotive_sales_llm.contracts import ExampleManifest
-from automotive_sales_llm.evaluation import AggregateMetrics, gate_fine_tuning, score_response
+from automotive_sales_llm.evaluation import (
+    AggregateMetrics,
+    aggregate_scores,
+    gate_fine_tuning,
+    score_response,
+)
 
 
 def _manifest() -> ExampleManifest:
@@ -86,3 +91,26 @@ def test_gate_fine_tuning_requires_material_gain_and_safety_thresholds() -> None
 
     assert decision.status == "passed"
     assert decision.blockers == []
+
+
+def test_aggregate_scores_reports_rates_across_examples() -> None:
+    grounded = score_response(
+        json.dumps(
+            {
+                "task": "personalized_response",
+                "message": (
+                    "The Northstar Summit is listed at $49,500 and supports room for two child "
+                    "seats. Would you like to visit?"
+                ),
+            }
+        ),
+        _manifest(),
+    )
+    malformed = score_response("not json", _manifest())
+
+    metrics = aggregate_scores([grounded, malformed])
+
+    assert metrics.schema_validity == 0.5
+    assert metrics.task_completion == 0.5
+    assert metrics.unsupported_claim_rate == 0.0
+    assert metrics.prohibited_claim_pass_rate == 1.0
