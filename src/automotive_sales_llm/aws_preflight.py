@@ -24,12 +24,17 @@ class S3Client(Protocol):
     def list_buckets(self) -> dict[str, object]: ...
 
 
+class ServiceQuotasClient(Protocol):
+    def get_service_quota(self, **kwargs: object) -> dict[str, object]: ...
+
+
 @dataclass(frozen=True)
 class AwsClients:
     sts: StsClient
     sagemaker: SageMakerClient
     iam: IamClient
     s3: S3Client
+    service_quotas: ServiceQuotasClient
 
 
 class PreflightReport(BaseModel):
@@ -46,6 +51,8 @@ def assess_preflight(clients: AwsClients) -> PreflightReport:
     domains = _items(clients.sagemaker.list_domains(), "Domains")
     roles = _items(clients.iam.list_roles(MaxItems=1000), "Roles")
     buckets = _items(clients.s3.list_buckets(), "Buckets")
+    training_job_quota = _quota_value(clients.service_quotas, "L-92BDBBEF")
+    endpoint_quota = _quota_value(clients.service_quotas, "L-1928E07B")
     hub = clients.sagemaker.describe_hub_content(
         HubName="SageMakerPublicHub",
         HubContentType="Model",
@@ -62,6 +69,8 @@ def assess_preflight(clients: AwsClients) -> PreflightReport:
             for bucket in buckets
         ),
         "qwen3_4b_available": hub.get("HubContentStatus") == "Available",
+        "model_customization_job_quota": training_job_quota >= 1,
+        "g5_xlarge_endpoint_quota": endpoint_quota >= 1,
     }
     blocker_names = {
         "identity": "AWS identity is unavailable",
@@ -69,6 +78,10 @@ def assess_preflight(clients: AwsClients) -> PreflightReport:
         "execution_role": "SageMaker execution role is missing",
         "s3_bucket": "SageMaker S3 bucket is missing",
         "qwen3_4b_available": "Qwen3 4B customization asset is unavailable",
+        "model_customization_job_quota": (
+            "Serverless model customization job quota is below one"
+        ),
+        "g5_xlarge_endpoint_quota": "ml.g5.xlarge endpoint quota is below one",
     }
     blockers = [blocker_names[key] for key, passed in checks.items() if not passed]
     return PreflightReport(
@@ -88,6 +101,7 @@ def default_clients(region: str = "us-east-1") -> AwsClients:
         sagemaker=cast(SageMakerClient, session.client("sagemaker")),
         iam=cast(IamClient, session.client("iam")),
         s3=cast(S3Client, session.client("s3")),
+        service_quotas=cast(ServiceQuotasClient, session.client("service-quotas")),
     )
 
 
@@ -96,3 +110,14 @@ def _items(response: dict[str, object], key: str) -> list[dict[str, object]]:
     if not isinstance(value, list):
         return []
     return [cast(dict[str, object], item) for item in value if isinstance(item, dict)]
+
+
+def _quota_value(client: ServiceQuotasClient, quota_code: str) -> float:
+    response = client.get_service_quota(
+        ServiceCode="sagemaker", QuotaCode=quota_code
+    )
+    quota = response.get("Quota")
+    if not isinstance(quota, dict):
+        return 0.0
+    value = quota.get("Value")
+    return float(value) if isinstance(value, (int, float)) else 0.0

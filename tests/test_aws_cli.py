@@ -30,6 +30,12 @@ class ReadyS3:
         return {"Buckets": [{"Name": "sagemaker-test"}]}
 
 
+class ReadyServiceQuotas:
+    def get_service_quota(self, **kwargs: object) -> dict[str, object]:
+        del kwargs
+        return {"Quota": {"Value": 1.0}}
+
+
 class Gateway:
     def __init__(self) -> None:
         self.submitted = False
@@ -64,7 +70,11 @@ def test_submit_cli_is_dry_run_by_default(tmp_path: Path) -> None:
     _write_config(config_path)
     gateway = Gateway()
     clients = AwsClients(
-        sts=ReadySts(), sagemaker=ReadySageMaker(), iam=ReadyIam(), s3=ReadyS3()
+        sts=ReadySts(),
+        sagemaker=ReadySageMaker(),
+        iam=ReadyIam(),
+        s3=ReadyS3(),
+        service_quotas=ReadyServiceQuotas(),
     )
 
     exit_code = main(

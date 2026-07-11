@@ -41,12 +41,25 @@ class S3:
         return {"Buckets": [{"Name": f"sagemaker-test-{index}"} for index in range(self.buckets)]}
 
 
+class ServiceQuotas:
+    def __init__(self, *, training_jobs: float, endpoint_instances: float) -> None:
+        self.values = {
+            "L-92BDBBEF": training_jobs,
+            "L-1928E07B": endpoint_instances,
+        }
+
+    def get_service_quota(self, **kwargs: object) -> dict[str, object]:
+        code = str(kwargs["QuotaCode"])
+        return {"Quota": {"Value": self.values[code]}}
+
+
 def test_assess_preflight_passes_when_required_resources_exist() -> None:
     clients = AwsClients(
         sts=Sts(),
         sagemaker=SageMaker(domains=1, model_available=True),
         iam=Iam(roles=1),
         s3=S3(buckets=1),
+        service_quotas=ServiceQuotas(training_jobs=1, endpoint_instances=1),
     )
 
     report = assess_preflight(clients)
@@ -61,6 +74,7 @@ def test_assess_preflight_names_missing_account_setup() -> None:
         sagemaker=SageMaker(domains=0, model_available=True),
         iam=Iam(roles=0),
         s3=S3(buckets=0),
+        service_quotas=ServiceQuotas(training_jobs=1, endpoint_instances=1),
     )
 
     report = assess_preflight(clients)
@@ -79,6 +93,25 @@ def test_preflight_cli_returns_nonzero_for_blocked_account() -> None:
         sagemaker=SageMaker(domains=0, model_available=True),
         iam=Iam(roles=0),
         s3=S3(buckets=0),
+        service_quotas=ServiceQuotas(training_jobs=1, endpoint_instances=1),
     )
 
     assert main(["preflight"], clients=clients) == 1
+
+
+def test_assess_preflight_blocks_zero_live_capacity_quotas() -> None:
+    clients = AwsClients(
+        sts=Sts(),
+        sagemaker=SageMaker(domains=1, model_available=True),
+        iam=Iam(roles=1),
+        s3=S3(buckets=1),
+        service_quotas=ServiceQuotas(training_jobs=0, endpoint_instances=0),
+    )
+
+    report = assess_preflight(clients)
+
+    assert report.status == "blocked"
+    assert report.blockers == [
+        "Serverless model customization job quota is below one",
+        "ml.g5.xlarge endpoint quota is below one",
+    ]
