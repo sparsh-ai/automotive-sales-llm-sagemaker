@@ -23,13 +23,20 @@ ENDPOINT_QUOTA_CODES = {
     "ml.g5.2xlarge": "L-9614C779",
     "ml.g5.4xlarge": "L-C1B9A48D",
     "ml.g5.8xlarge": "L-065D610E",
+    "ml.g5.12xlarge": "L-65C4BD00",
+}
+INSTANCE_ACCELERATORS = {
+    "ml.g5.2xlarge": 1,
+    "ml.g5.4xlarge": 1,
+    "ml.g5.8xlarge": 1,
+    "ml.g5.12xlarge": 4,
 }
 ROLE_NAME = "SageMaker-AutomotiveSales-ExecutionRole"
 TEST_DATA = Path("data/processed/sft/test.jsonl")
 MANIFEST_DATA = Path("data/processed/manifests/test.jsonl")
 OUTPUT = Path("reports/private/tuned-predictions.jsonl")
 RUN_METADATA = Path("reports/private/tuned-run.json")
-MAX_LIVE_SECONDS = 3_600
+MAX_LIVE_SECONDS = 3_000
 
 
 def main() -> None:
@@ -99,7 +106,11 @@ def main() -> None:
             instance_type=instance_type,
             initial_instance_count=1,
             inference_config=ResourceRequirements(
-                requests={"num_accelerators": 1, "num_cpus": 1, "memory": 1_024}
+                requests={
+                    "num_accelerators": INSTANCE_ACCELERATORS[instance_type],
+                    "num_cpus": 1,
+                    "memory": 1_024,
+                }
             ),
             wait=True,
         )
