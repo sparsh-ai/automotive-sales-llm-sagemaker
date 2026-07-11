@@ -6,9 +6,10 @@ A transparent reference experiment testing whether LoRA supervised fine-tuning o
 materially improves dealership conversation summaries, personalized replies, and stalled-lead
 follow-ups over a strong prompt-only baseline.
 
-> **Current evidence:** local mechanics and browser demo verified; live SageMaker baseline,
-> training, tuned evaluation, and endpoint teardown pending. This repository does not claim a
-> client deployment, endorsement, or production readiness.
+> **Current evidence:** local mechanics and browser demo verified; the 300-example live SageMaker
+> prompt-only baseline and its endpoint teardown are verified. LoRA SFT is pending an AWS quota
+> increase, so no tuned-model result is claimed. This repository does not claim a client
+> deployment, endorsement, or production readiness.
 
 ## Why this project exists
 
@@ -35,6 +36,24 @@ the project publishes a negative result.
 | Three-epoch processed tokens | 1,744,917 |
 | Estimated SFT training charge | about $0.87 at $0.50/M tokens |
 | Total AWS experiment ceiling | $10 |
+
+## Live baseline result
+
+The frozen prompt-only Qwen3 4B baseline completed on July 11, 2026 using a temporary
+`ml.g5.xlarge` SageMaker endpoint. All 300 manifest IDs were scored, and the endpoint, endpoint
+configuration, and model resource were deleted and verified afterward.
+
+| Metric | Baseline |
+| --- | ---: |
+| Composite score | 6.40% |
+| JSON schema validity | 9.67% |
+| Task completion | 0.00% |
+| Factual precision | 9.67% |
+| Unsupported-claim rate | 0.00% |
+| Prohibited-claim pass rate | 99.67% |
+
+These weak results do not prove that fine-tuning will succeed. They establish the frozen baseline
+that the tuned model must beat without relaxing any safety threshold.
 
 The repository contains no model weights, Upwork posting text, client data, customer data, or real
 personal information.
