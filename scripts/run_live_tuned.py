@@ -49,6 +49,10 @@ def main() -> None:
         default=DEFAULT_INSTANCE_TYPE,
         help="Quota-positive hosting size; the default preserves the lowest-cost path.",
     )
+    parser.add_argument(
+        "--endpoint-name",
+        help="Resume a previously created endpoint instead of creating a second endpoint.",
+    )
     args = parser.parse_args()
     instance_type = args.instance_type
     session = boto3.Session(region_name=REGION)
@@ -73,8 +77,8 @@ def main() -> None:
     account_id = session.client("sts").get_caller_identity()["Account"]
     bucket = f"sagemaker-{REGION}-{account_id}-automotive-sales"
     suffix = datetime.now(UTC).strftime("%Y%m%d%H%M%S")
-    model_name = f"automotive-sales-tuned-{suffix}"
-    endpoint_name = f"automotive-sales-tuned-{suffix}"
+    endpoint_name = args.endpoint_name or f"automotive-sales-tuned-{suffix}"
+    model_name = endpoint_name
     started = datetime.now(UTC)
     deployed_at: datetime | None = None
     cleanup: dict[str, str] = {}
@@ -100,6 +104,8 @@ def main() -> None:
     builder.accept_eula = True
 
     try:
+        if args.endpoint_name:
+            _wait_for_endpoint_in_service(sm, endpoint_name)
         builder.build(model_name=model_name)
         builder.deploy(
             endpoint_name=endpoint_name,
@@ -201,6 +207,22 @@ def main() -> None:
             encoding="utf-8",
         )
         print(json.dumps({"cleanup": cleanup, "run_metadata": str(RUN_METADATA)}))
+
+
+def _wait_for_endpoint_in_service(sm: object, endpoint_name: str) -> None:
+    """Wait for an already-provisioning endpoint without creating a duplicate."""
+    for _ in range(360):
+        detail = sm.describe_endpoint(EndpointName=endpoint_name)
+        status = detail["EndpointStatus"]
+        if status == "InService":
+            return
+        if status == "Failed":
+            raise RuntimeError(
+                "Existing endpoint failed: "
+                f"{detail.get('FailureReason', 'unknown reason')}"
+            )
+        time.sleep(10)
+    raise TimeoutError("Existing endpoint did not reach InService within one hour")
 
 
 def _delete_inference_components(
