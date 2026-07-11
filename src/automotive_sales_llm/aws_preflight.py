@@ -93,7 +93,7 @@ def assess_preflight(clients: AwsClients) -> PreflightReport:
 
 def default_clients(region: str = "us-east-1") -> AwsClients:
     """Create boto3 clients lazily so local-only installs remain lightweight."""
-    import boto3  # type: ignore[import-untyped]
+    import boto3
 
     session = boto3.Session(region_name=region)
     return AwsClients(
@@ -120,4 +120,4 @@ def _quota_value(client: ServiceQuotasClient, quota_code: str) -> float:
     if not isinstance(quota, dict):
         return 0.0
     value = quota.get("Value")
-    return float(value) if isinstance(value, (int, float)) else 0.0
+    return float(value) if isinstance(value, int | float) else 0.0

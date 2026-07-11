@@ -47,9 +47,9 @@ class SageMakerTrainingGateway:
 
 def _default_trainer_factory(region: str) -> TrainerFactory:
     def create(**kwargs: Any) -> Trainer:
-        import boto3  # type: ignore[import-untyped]
-        from sagemaker.core.helper.session_helper import Session  # type: ignore[import-untyped]
-        from sagemaker.train import SFTTrainer  # type: ignore[import-untyped]
+        import boto3
+        from sagemaker.core.helper.session_helper import Session
+        from sagemaker.train import SFTTrainer
 
         boto_session = boto3.Session(region_name=region)
         sagemaker_session = Session(boto_session=boto_session)

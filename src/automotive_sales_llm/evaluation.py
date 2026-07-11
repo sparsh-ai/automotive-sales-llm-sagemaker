@@ -179,7 +179,7 @@ def _has_unsupported_claim(normalized: str, manifest: ExampleManifest) -> bool:
     allowed_money = {
         int(value)
         for key, value in manifest.facts.items()
-        if key.endswith("_usd") and isinstance(value, (int, float))
+        if key.endswith("_usd") and isinstance(value, int | float)
     }
     stated_money = {int(raw.replace(",", "")) for raw in _MONEY.findall(normalized)}
     if not stated_money.issubset(allowed_money):

@@ -46,3 +46,7 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 python_version = "3.11"
 strict = true
 packages = ["automotive_sales_llm"]
+
+[[tool.mypy.overrides]]
+module = ["boto3", "sagemaker.*"]
+ignore_missing_imports = true
