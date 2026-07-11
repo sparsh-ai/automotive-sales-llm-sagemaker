@@ -88,7 +88,7 @@ def main() -> None:
             instance_type=INSTANCE_TYPE,
             initial_instance_count=1,
             inference_config=ResourceRequirements(
-                requests={"num_accelerators": 1, "num_cpus": 4, "memory": 1_024}
+                requests={"num_accelerators": 1, "num_cpus": 1, "memory": 1_024}
             ),
             wait=True,
         )
@@ -119,7 +119,9 @@ def main() -> None:
         failure = f"{type(exc).__name__}: {exc}"
         raise
     finally:
-        _delete_inference_components(sm, endpoint_name, cleanup)
+        _delete_inference_components(
+            sm, endpoint_name, cleanup, wait_for_deletion=False
+        )
         for resource, delete in (
             ("endpoint", lambda: sm.delete_endpoint(EndpointName=endpoint_name)),
             (
@@ -143,7 +145,7 @@ def main() -> None:
                     cleanup["endpoint"] = "deleted_and_verified"
                     break
                 time.sleep(10)
-        _delete_inference_components(sm, endpoint_name, cleanup)
+        _delete_inference_components(sm, endpoint_name, cleanup, wait_for_deletion=True)
 
         finished = datetime.now(UTC)
         output_sha256 = (
@@ -180,7 +182,11 @@ def main() -> None:
 
 
 def _delete_inference_components(
-    sm: object, endpoint_name: str, cleanup: dict[str, str]
+    sm: object,
+    endpoint_name: str,
+    cleanup: dict[str, str],
+    *,
+    wait_for_deletion: bool,
 ) -> None:
     """Delete every inference component before deleting its endpoint."""
     client = sm
@@ -196,14 +202,17 @@ def _delete_inference_components(
                 client.delete_inference_component(InferenceComponentName=name)
             except client.exceptions.ClientError:
                 continue
-        for name in names:
-            for _ in range(90):
-                try:
-                    client.describe_inference_component(InferenceComponentName=name)
-                except client.exceptions.ClientError:
-                    break
-                time.sleep(5)
-        cleanup["inference_components"] = f"deleted_and_verified:{len(names)}"
+        if wait_for_deletion:
+            for name in names:
+                for _ in range(90):
+                    try:
+                        client.describe_inference_component(InferenceComponentName=name)
+                    except client.exceptions.ClientError:
+                        break
+                    time.sleep(5)
+            cleanup["inference_components"] = f"deleted_and_verified:{len(names)}"
+        else:
+            cleanup["inference_components"] = f"delete_requested:{len(names)}"
     except client.exceptions.ClientError as exc:
         code = exc.response.get("Error", {}).get("Code", "ClientError")
         cleanup["inference_components"] = f"not_deleted:{code}"
