@@ -15,3 +15,6 @@
 - A successful SFT gate applies only to Qwen3 4B, this dataset revision, these prompts, and these
   metrics. It is not a general claim that fine-tuning is superior to prompting or RAG.
 - The static demo is an evidence viewer, not a deployed dealership application.
+- The evaluated SFT candidate failed its release gate: only 40.67% of outputs matched the JSON
+  schema and 34.33% completed the requested task. Material improvement over a weak baseline does
+  not make the candidate production-ready.

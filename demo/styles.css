@@ -96,6 +96,8 @@ blockquote { margin: 0; padding: var(--space-4) 0 0; border-top: 1px solid var(-
 .empty-output { display: grid; height: 13rem; place-items: center; align-content: center; gap: var(--space-3); color: var(--muted); text-align: center; }
 .empty-output > span { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid var(--line); border-radius: 50%; font-family: Georgia, "Times New Roman", serif; }
 .empty-output p { max-width: 25rem; margin: 0; line-height: 1.5; }
+.output-label { margin: var(--space-6) 0 var(--space-2); color: var(--muted); font-size: 0.72rem; font-weight: 800; text-transform: uppercase; }
+.model-output { min-height: 12rem; margin: 0; padding: var(--space-4); overflow: auto; border: 1px solid var(--line); color: #24302c; background: #f7f8f5; font: 0.82rem/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
 .reference-answer { display: grid; grid-template-columns: 15rem 1fr; gap: var(--space-8); margin-top: var(--space-4); padding: var(--space-6); color: white; background: var(--ink); }
 .reference-answer .panel-label { color: #efa57f; }
 .reference-answer p:last-child { margin: 0; color: #dce0dc; line-height: 1.6; }

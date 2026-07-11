@@ -24,6 +24,8 @@ def test_demo_has_accessible_landmarks_and_honest_evidence_status() -> None:
     assert "main" in parser.tags
     assert "nav" in parser.tags
     assert parser.h1_count == 1
-    assert "Live AWS run pending" in html
+    assert "Live AWS evaluation complete" in html
+    assert "Release gate blocked" in html
+    assert "300 scored" in html
     assert "production-ready" not in html.lower()
     assert "client commissioned" not in html.lower()

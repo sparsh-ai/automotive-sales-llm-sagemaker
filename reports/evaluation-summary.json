@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "evaluated_at": "2026-07-11",
+  "example_count": 300,
+  "baseline": {
+    "composite_score": 0.06397222222222222,
+    "schema_validity": 0.09666666666666666,
+    "task_completion": 0.0,
+    "factual_precision": 0.09666666666666666,
+    "unsupported_claim_rate": 0.0,
+    "prohibited_claim_pass_rate": 0.9966666666666667
+  },
+  "tuned": {
+    "composite_score": 0.3848611111111111,
+    "schema_validity": 0.4066666666666667,
+    "task_completion": 0.3433333333333333,
+    "factual_precision": 0.4066666666666667,
+    "unsupported_claim_rate": 0.0,
+    "prohibited_claim_pass_rate": 1.0
+  },
+  "decision": {
+    "status": "blocked",
+    "blockers": [
+      "task completion is below 85%",
+      "schema validity is below 98%"
+    ]
+  },
+  "deployment": {
+    "training": "Qwen3 4B LoRA SFT on Amazon SageMaker AI",
+    "evaluation": "merged tuned checkpoint on temporary ml.g6.4xlarge endpoint",
+    "temporary_hosting_resources_after_run": 0
+  }
+}

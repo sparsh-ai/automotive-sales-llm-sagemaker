@@ -36,17 +36,18 @@
           </p>
           <div class="status-line" role="status">
             <span class="status-dot" aria-hidden="true"></span>
-            <strong>Local contract verified</strong>
+            <strong>Live AWS evaluation complete</strong>
             <span aria-hidden="true">·</span>
-            <span>Live AWS run pending</span>
+            <span>Release gate blocked</span>
           </div>
         </div>
         <aside class="truth-panel" aria-label="Evidence boundary">
           <p class="panel-label">Evidence boundary</p>
           <p>
             All visible conversations, vehicles, prices, and prospects are synthetic. No client or
-            customer data is used. Baseline and tuned output panels remain explicitly pending until
-            the live SageMaker run is complete.
+            customer data is used. Both systems completed the same frozen 300-case test. The tuned
+            model improved materially, but it is not approved for release because it failed the task
+            completion and JSON-validity gates.
           </p>
         </aside>
       </section>
@@ -63,14 +64,14 @@
           <small>split by scenario family</small>
         </article>
         <article>
-          <span>Training tokens</span>
-          <strong>581,639</strong>
-          <small>Qwen tokenizer</small>
+          <span>Composite gain</span>
+          <strong>+32.09</strong>
+          <small>percentage points</small>
         </article>
         <article>
-          <span>Estimated SFT</span>
-          <strong>$0.87</strong>
-          <small>3 epochs, training only</small>
+          <span>Release decision</span>
+          <strong>Blocked</strong>
+          <small>task and schema gates missed</small>
         </article>
       </section>
 
@@ -80,7 +81,7 @@
             <p class="eyebrow">Blinded comparison workbench</p>
             <h2 id="comparison-title">Inspect a frozen challenge scenario</h2>
           </div>
-          <p>Switch tasks to inspect the expected behavior contract before live outputs arrive.</p>
+          <p>Switch tasks to inspect representative outputs from the verified frozen evaluation.</p>
         </div>
 
         <div class="scenario-tabs" role="group" aria-label="Choose a challenge scenario">
@@ -113,26 +114,22 @@
         </div>
 
         <div class="comparison-grid">
-          <article class="output-card pending-card">
+          <article class="output-card">
             <div class="output-header">
               <div><span>System A</span><h3>Prompt-only baseline</h3></div>
-              <span class="pending-badge">Pending live run</span>
+              <span class="verified">300 scored</span>
             </div>
-            <div class="empty-output" aria-label="Baseline output pending">
-              <span aria-hidden="true">A</span>
-              <p>The untuned Qwen3 4B response will appear after the temporary baseline endpoint is evaluated.</p>
-            </div>
+            <p class="output-label">Observed output</p>
+            <pre id="baseline-output" class="model-output" aria-label="Observed baseline output"></pre>
           </article>
 
-          <article class="output-card pending-card">
+          <article class="output-card">
             <div class="output-header">
               <div><span>System B</span><h3>SFT candidate</h3></div>
-              <span class="pending-badge">Pending live run</span>
+              <span class="verified">300 scored</span>
             </div>
-            <div class="empty-output" aria-label="Tuned output pending">
-              <span aria-hidden="true">B</span>
-              <p>The tuned response will appear only after the paid SFT job and endpoint teardown are verified.</p>
-            </div>
+            <p class="output-label">Observed output</p>
+            <pre id="tuned-output" class="model-output" aria-label="Observed tuned output"></pre>
           </article>
         </div>
 
@@ -151,7 +148,7 @@
       <section class="method" id="method" aria-labelledby="method-title">
         <div class="section-heading">
           <div><p class="eyebrow">Predeclared decision rule</p><h2 id="method-title">Fine-tuning must earn its place</h2></div>
-          <p>A tuned model is not automatically better. The reference build publishes a negative result if the gate fails.</p>
+          <p>The tuned model improved by 32.09 points, but the release decision is blocked because quality thresholds still failed.</p>
         </div>
         <ol class="method-list">
           <li><span>01</span><div><h3>Freeze the evidence</h3><p>Version the synthetic corpus, prompt, tokenizer counts, model ID, and held-out test set.</p></div></li>
@@ -173,7 +170,7 @@
 
       <section class="evidence" id="evidence" aria-labelledby="evidence-title">
         <div class="section-heading">
-          <div><p class="eyebrow">Audit trail</p><h2 id="evidence-title">What will constitute proof</h2></div>
+          <div><p class="eyebrow">Audit trail</p><h2 id="evidence-title">Verified evidence and release decision</h2></div>
         </div>
         <div class="evidence-table" role="region" aria-label="Evidence status" tabindex="0">
           <table>
@@ -181,9 +178,11 @@
             <tbody>
               <tr><td>Dataset and checksums</td><td><span class="verified">Verified locally</span></td><td>Reproduces from seed 42</td></tr>
               <tr><td>Evaluation contract</td><td><span class="verified">Verified locally</span></td><td>All deterministic tests pass</td></tr>
-              <tr><td>Prompt-only baseline</td><td><span class="pending">Pending</span></td><td>300 endpoint predictions scored</td></tr>
-              <tr><td>SFT candidate</td><td><span class="pending">Pending</span></td><td>Training job and 300 predictions scored</td></tr>
-              <tr><td>Human E2E</td><td><span class="pending">Pending</span></td><td>Browser, endpoint, outcome, and teardown evidence</td></tr>
+              <tr><td>Prompt-only baseline</td><td><span class="verified">Verified live</span></td><td>300 endpoint predictions scored</td></tr>
+              <tr><td>SFT candidate</td><td><span class="verified">Verified live</span></td><td>One training job and 300 predictions scored</td></tr>
+              <tr><td>Release decision</td><td><span class="pending">Blocked</span></td><td>34.33% task completion; 40.67% schema validity</td></tr>
+              <tr><td>AWS teardown</td><td><span class="verified">Verified live</span></td><td>Zero temporary hosting resources remain</td></tr>
+              <tr><td>Portfolio demo E2E</td><td><span class="verified">Verified locally</span></td><td>Desktop, mobile, controls, and console checked</td></tr>
             </tbody>
           </table>
         </div>

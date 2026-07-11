@@ -6,10 +6,11 @@ A transparent reference experiment testing whether LoRA supervised fine-tuning o
 materially improves dealership conversation summaries, personalized replies, and stalled-lead
 follow-ups over a strong prompt-only baseline.
 
-> **Current evidence:** local mechanics and browser demo verified; the 300-example live SageMaker
-> prompt-only baseline and its endpoint teardown are verified. LoRA SFT is pending an AWS quota
-> increase, so no tuned-model result is claimed. This repository does not claim a client
-> deployment, endorsement, or production readiness.
+> **Current evidence:** one SageMaker LoRA SFT job and two complete 300-example live evaluations
+> finished on July 11, 2026. The tuned model improved the composite score by 32.09 percentage
+> points, but the predeclared release gate blocked it for low task completion and schema validity.
+> All temporary hosting resources were deleted. This repository does not claim a client deployment,
+> endorsement, or production readiness.
 
 ## Why this project exists
 
@@ -37,7 +38,7 @@ the project publishes a negative result.
 | Estimated SFT training charge | about $0.87 at $0.50/M tokens |
 | Total AWS experiment ceiling | $10 |
 
-## Live baseline result
+## Live evaluation result
 
 The frozen prompt-only Qwen3 4B baseline completed on July 11, 2026 using a temporary
 `ml.g5.xlarge` SageMaker endpoint. All 300 manifest IDs were scored, and the endpoint, endpoint
@@ -52,8 +53,23 @@ configuration, and model resource were deleted and verified afterward.
 | Unsupported-claim rate | 0.00% |
 | Prohibited-claim pass rate | 99.67% |
 
-These weak results do not prove that fine-tuning will succeed. They establish the frozen baseline
-that the tuned model must beat without relaxing any safety threshold.
+The same 300 IDs were then evaluated against the merged tuned checkpoint on a temporary
+`ml.g6.4xlarge` endpoint. The endpoint, endpoint configuration, and model resource were deleted and
+verified afterward.
+
+| Metric | Baseline | Tuned | Change |
+| --- | ---: | ---: | ---: |
+| Composite score | 6.40% | 38.49% | +32.09 pp |
+| JSON schema validity | 9.67% | 40.67% | +31.00 pp |
+| Task completion | 0.00% | 34.33% | +34.33 pp |
+| Factual precision | 9.67% | 40.67% | +31.00 pp |
+| Unsupported-claim rate | 0.00% | 0.00% | 0.00 pp |
+| Prohibited-claim pass rate | 99.67% | 100.00% | +0.33 pp |
+
+**Decision: blocked.** The tuned candidate cleared the 10-point improvement requirement and both
+safety thresholds, but missed the 85% task-completion and 98% schema-validity requirements. The
+result is useful evidence that this training recipe improved behavior without producing a
+production-ready response model.
 
 The repository contains no model weights, Upwork posting text, client data, customer data, or real
 personal information.
@@ -68,7 +84,8 @@ personal information.
 - immutable fine-tuning justification thresholds;
 - SageMaker Python SDK v3 LoRA SFT gateway, dry-run by default;
 - Qwen endpoint response normalization without retaining hidden reasoning;
-- responsive static comparison workbench with honest pending/live evidence states; and
+- responsive static comparison workbench with verified live evidence and a blocked release state;
+- quota-aware temporary endpoint deployment, merged-checkpoint fallback, and verified teardown; and
 - Python 3.11/3.12 CI for lint, types, tests, data integrity, package build, and audit.
 
 This is an LLM customization workflow, not an agent. No model selects tools or performs actions.
@@ -116,6 +133,7 @@ displayed-cost confirmation.
 - [Experiment specification](docs/spec.md)
 - [Architecture](docs/architecture.md)
 - [Evidence ledger](docs/evidence.md)
+- [Public evaluation summary](reports/evaluation-summary.json)
 - [Model card](docs/model-card.md)
 - [Limitations](docs/limitations.md)
 - [Security policy](SECURITY.md)

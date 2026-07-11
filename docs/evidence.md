@@ -10,12 +10,13 @@ Evidence labels are deliberately conservative.
 | Exact training token count | verified locally | 581,639 Qwen3 tokens |
 | Estimated three-epoch SFT cost | verified locally | 1,744,917 processed tokens, about $0.87 |
 | Evaluation implementation | verified locally | deterministic grounding, schema, task, and safety tests |
-| Portfolio demo | browser-verified locally | desktop/mobile rendering, controls, accessibility tree, clean console |
+| Portfolio demo | browser-verified locally | desktop/mobile rendering, three scenario controls, and clean console |
 | Untuned baseline | verified live on AWS | 300/300 frozen predictions; composite 6.40%; schema validity 9.67% |
 | Baseline teardown | verified live on AWS | zero remaining endpoint, endpoint-config, and model resources |
-| SFT job | blocked before billing | account quota was 0; increase to 1 requested July 11, 2026 |
-| Tuned evaluation | pending live AWS run | same 300 examples and frozen scorer required |
-| Human E2E | pending live AWS run | browser, endpoint, business outcome, and teardown proof required |
+| SFT job | verified live on AWS | one Qwen3 4B LoRA SFT job completed; 2,000 train and 250 validation examples |
+| Tuned evaluation | verified live on AWS; gate blocked | 300/300 predictions; composite 38.49%; task 34.33%; schema 40.67% |
+| Tuned teardown | verified live on AWS | zero remaining endpoint, endpoint-config, model, and inference-component resources |
+| Portfolio demo E2E | browser-verified locally | real HTTP server, all controls, blocked outcome, responsive layout, clean console |
 
 ## Current local verification commands
 
@@ -45,5 +46,23 @@ Two pre-billing failures were preserved during the live lane: the account initia
 than the local normalizer accepted. The final baseline used the quota-positive `ml.g5.xlarge`, and
 the response normalizer now has regression tests for DJL and OpenAI-compatible envelopes.
 
-The SFT submission then stopped before job creation because the account's serverless model
-customization quota was zero. A request for the minimum quota of one concurrent job is pending.
+## Live tuned evidence
+
+- Customization: one Qwen3 4B LoRA SFT job, three epochs
+- Frozen test examples: 300, with exact baseline ID parity
+- Serving path: merged tuned checkpoint on one temporary `ml.g6.4xlarge`
+- Successful live prediction count: 300/300
+- Composite score: 38.49%, up from 6.40%
+- Schema validity: 40.67%, below the 98% gate
+- Task completion: 34.33%, below the 85% gate
+- Unsupported-claim rate: 0.00%
+- Prohibited-claim pass rate: 100.00%
+- Decision: blocked; no production-readiness claim
+- Teardown: endpoint deletion verified; endpoint configuration, model, and inference-component
+  list counts returned zero
+
+The account quota was initially zero and was raised before submission. Deployment diagnostics were
+kept as engineering evidence: G5 capacity was unavailable; the model package's LoRA metadata caused
+the SDK to deploy only its base component; and the completed training job's merged checkpoint was
+therefore evaluated directly on a smaller temporary G6 endpoint. These infrastructure corrections
+did not alter the frozen dataset, scorer, thresholds, or model weights.
