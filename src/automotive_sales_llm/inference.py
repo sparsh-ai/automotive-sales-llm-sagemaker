@@ -23,14 +23,23 @@ def invoke_prompt(
     inference_component_name: str | None = None,
 ) -> str:
     """Invoke a Qwen JumpStart-compatible endpoint and return only the JSON answer."""
-    payload = {
-        "inputs": f"{prompt}\n/no_think",
-        "parameters": {
-            "max_new_tokens": 256,
-            "do_sample": False,
-            "return_full_text": False,
-        },
-    }
+    if inference_component_name:
+        payload = {
+            "model": "/opt/ml/model",
+            "messages": [{"role": "user", "content": f"{prompt}\n/no_think"}],
+            "max_tokens": 256,
+            "temperature": 0,
+            "stream": False,
+        }
+    else:
+        payload = {
+            "inputs": f"{prompt}\n/no_think",
+            "parameters": {
+                "max_new_tokens": 256,
+                "do_sample": False,
+                "return_full_text": False,
+            },
+        }
     request: dict[str, object] = {
         "EndpointName": endpoint_name,
         "ContentType": "application/json",

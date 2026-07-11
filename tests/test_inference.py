@@ -62,3 +62,9 @@ def test_invoke_prompt_sets_inference_component_header_when_provided() -> None:
 
     assert client.request is not None
     assert client.request["InferenceComponentName"] == "qwen-tuned-component"
+    payload = json.loads(client.request["Body"])
+    assert "inputs" not in payload
+    assert payload["model"] == "/opt/ml/model"
+    assert payload["messages"][0]["content"].endswith("/no_think")
+    assert payload["temperature"] == 0
+    assert payload["stream"] is False

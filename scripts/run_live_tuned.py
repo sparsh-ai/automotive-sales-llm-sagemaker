@@ -219,24 +219,43 @@ def _delete_inference_components(
 
 
 def _inference_component_name(sm: object, endpoint_name: str) -> str:
-    """Return the live adapter component required by InvokeEndpoint."""
-    response = sm.list_inference_components(EndpointNameEquals=endpoint_name)
-    items = [
-        item
-        for item in response.get("InferenceComponents", [])
-        if item.get("InferenceComponentStatus") == "InService"
-    ]
-    if not items:
-        raise RuntimeError("The tuned endpoint has no InService inference component")
-    adapter = next(
-        (
-            item
-            for item in items
-            if str(item.get("InferenceComponentName", "")).endswith("-adapter")
-        ),
-        items[0],
-    )
-    return str(adapter["InferenceComponentName"])
+    """Wait until the model copy is loaded, then return its component name."""
+    for _ in range(120):
+        response = sm.list_inference_components(EndpointNameEquals=endpoint_name)
+        items = response.get("InferenceComponents", [])
+        failed = next(
+            (item for item in items if item.get("InferenceComponentStatus") == "Failed"),
+            None,
+        )
+        if failed:
+            detail = sm.describe_inference_component(
+                InferenceComponentName=failed["InferenceComponentName"]
+            )
+            raise RuntimeError(
+                "Tuned inference component failed: "
+                f"{detail.get('FailureReason', 'unknown reason')}"
+            )
+        ready = []
+        for item in items:
+            if item.get("InferenceComponentStatus") != "InService":
+                continue
+            detail = sm.describe_inference_component(
+                InferenceComponentName=item["InferenceComponentName"]
+            )
+            if detail.get("RuntimeConfig", {}).get("CurrentCopyCount", 0) >= 1:
+                ready.append(item)
+        if ready:
+            adapter = next(
+                (
+                    item
+                    for item in ready
+                    if str(item.get("InferenceComponentName", "")).endswith("-adapter")
+                ),
+                ready[0],
+            )
+            return str(adapter["InferenceComponentName"])
+        time.sleep(10)
+    raise TimeoutError("Tuned inference component did not load a copy within 20 minutes")
 
 
 if __name__ == "__main__":
