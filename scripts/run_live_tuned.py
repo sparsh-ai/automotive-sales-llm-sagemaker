@@ -39,6 +39,7 @@ MANIFEST_DATA = Path("data/processed/manifests/test.jsonl")
 OUTPUT = Path("reports/private/tuned-predictions.jsonl")
 RUN_METADATA = Path("reports/private/tuned-run.json")
 MAX_LIVE_SECONDS = 3_000
+STARTUP_HEALTH_TIMEOUT_SECONDS = 1_200
 
 
 def main() -> None:
@@ -107,6 +108,14 @@ def main() -> None:
 
     try:
         if args.endpoint_name:
+            _wait_for_endpoint_in_service(sm, endpoint_name)
+        else:
+            _create_customization_endpoint(
+                sm,
+                endpoint_name=endpoint_name,
+                instance_type=instance_type,
+                role_arn=role_arn,
+            )
             _wait_for_endpoint_in_service(sm, endpoint_name)
         builder.build(model_name=model_name)
         builder.deploy(
@@ -225,6 +234,34 @@ def _wait_for_endpoint_in_service(sm: object, endpoint_name: str) -> None:
             )
         time.sleep(10)
     raise TimeoutError("Existing endpoint did not reach InService within one hour")
+
+
+def _create_customization_endpoint(
+    sm: object,
+    *,
+    endpoint_name: str,
+    instance_type: str,
+    role_arn: str,
+) -> None:
+    """Create an inference-component endpoint with enough model startup time."""
+    sm.create_endpoint_config(
+        EndpointConfigName=endpoint_name,
+        ProductionVariants=[
+            {
+                "VariantName": endpoint_name,
+                "InstanceType": instance_type,
+                "InitialInstanceCount": 1,
+                "ContainerStartupHealthCheckTimeoutInSeconds": (
+                    STARTUP_HEALTH_TIMEOUT_SECONDS
+                ),
+            }
+        ],
+        ExecutionRoleArn=role_arn,
+    )
+    sm.create_endpoint(
+        EndpointName=endpoint_name,
+        EndpointConfigName=endpoint_name,
+    )
 
 
 def _delete_inference_components(
