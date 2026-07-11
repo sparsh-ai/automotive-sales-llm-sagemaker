@@ -11,6 +11,7 @@ from pathlib import Path
 
 import boto3
 from sagemaker.core.helper.session_helper import Session
+from sagemaker.core.resource_requirements import ResourceRequirements
 from sagemaker.core.resources import ModelPackage
 from sagemaker.serve.model_builder import ModelBuilder
 
@@ -86,6 +87,9 @@ def main() -> None:
             endpoint_name=endpoint_name,
             instance_type=INSTANCE_TYPE,
             initial_instance_count=1,
+            inference_config=ResourceRequirements(
+                requests={"num_accelerators": 1, "num_cpus": 4, "memory": 1_024}
+            ),
             wait=True,
         )
         deployed_at = datetime.now(UTC)
@@ -111,6 +115,7 @@ def main() -> None:
         failure = f"{type(exc).__name__}: {exc}"
         raise
     finally:
+        _delete_inference_components(sm, endpoint_name, cleanup)
         for resource, delete in (
             ("endpoint", lambda: sm.delete_endpoint(EndpointName=endpoint_name)),
             (
@@ -167,6 +172,32 @@ def main() -> None:
             encoding="utf-8",
         )
         print(json.dumps({"cleanup": cleanup, "run_metadata": str(RUN_METADATA)}))
+
+
+def _delete_inference_components(
+    sm: object, endpoint_name: str, cleanup: dict[str, str]
+) -> None:
+    """Delete every inference component before deleting its endpoint."""
+    client = sm
+    try:
+        response = client.list_inference_components(EndpointNameEquals=endpoint_name)
+        names = [
+            item["InferenceComponentName"]
+            for item in response.get("InferenceComponents", [])
+        ]
+        for name in names:
+            client.delete_inference_component(InferenceComponentName=name)
+        for name in names:
+            for _ in range(90):
+                try:
+                    client.describe_inference_component(InferenceComponentName=name)
+                except client.exceptions.ClientError:
+                    break
+                time.sleep(5)
+        cleanup["inference_components"] = f"deleted_and_verified:{len(names)}"
+    except client.exceptions.ClientError as exc:
+        code = exc.response.get("Error", {}).get("Code", "ClientError")
+        cleanup["inference_components"] = f"not_deleted:{code}"
 
 
 if __name__ == "__main__":
