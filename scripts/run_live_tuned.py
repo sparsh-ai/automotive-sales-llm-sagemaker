@@ -22,6 +22,7 @@ DEFAULT_INSTANCE_TYPE = "ml.g5.2xlarge"
 ENDPOINT_QUOTA_CODES = {
     "ml.g5.2xlarge": "L-9614C779",
     "ml.g5.4xlarge": "L-C1B9A48D",
+    "ml.g5.8xlarge": "L-065D610E",
 }
 ROLE_NAME = "SageMaker-AutomotiveSales-ExecutionRole"
 TEST_DATA = Path("data/processed/sft/test.jsonl")
