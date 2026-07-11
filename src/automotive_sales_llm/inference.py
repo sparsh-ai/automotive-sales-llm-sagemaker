@@ -36,14 +36,35 @@ def invoke_prompt(*, client: RuntimeClient, endpoint_name: str, prompt: str) -> 
         raise ValueError("Endpoint response is missing a readable Body")
     raw = body.read()
     parsed: object = json.loads(raw.decode("utf-8"))
-    if not isinstance(parsed, list) or not parsed or not isinstance(parsed[0], dict):
-        raise ValueError("Endpoint response does not match the Qwen generated-text schema")
-    generated = parsed[0].get("generated_text")
-    if not isinstance(generated, str):
-        raise ValueError("Endpoint response is missing generated_text")
+    generated = _generated_text(parsed)
     cleaned = _THINKING.sub("", generated).strip()
     start = cleaned.find("{")
     end = cleaned.rfind("}")
     if start < 0 or end < start:
         return cleaned
     return cleaned[start : end + 1]
+
+
+def _generated_text(parsed: object) -> str:
+    """Normalize current JumpStart DJL and OpenAI-compatible response envelopes."""
+    candidate: object = parsed
+    if isinstance(parsed, list) and parsed:
+        candidate = parsed[0]
+    if isinstance(candidate, dict):
+        generated = candidate.get("generated_text")
+        if isinstance(generated, str):
+            return generated
+        choices = candidate.get("choices")
+        if isinstance(choices, list) and choices and isinstance(choices[0], dict):
+            message = choices[0].get("message")
+            content = message.get("content") if isinstance(message, dict) else None
+            if isinstance(content, str):
+                return content
+            text = choices[0].get("text")
+            if isinstance(text, str):
+                return text
+    keys = sorted(candidate) if isinstance(candidate, dict) else []
+    raise ValueError(
+        "Endpoint response does not match a supported Qwen response envelope; "
+        f"top_level={type(parsed).__name__}, keys={keys}"
+    )
