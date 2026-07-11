@@ -10,7 +10,10 @@ readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
 authors = [{ name = "Sparsh Agarwal" }]
-dependencies = ["pydantic==2.13.4"]
+dependencies = [
+  "pydantic==2.13.4",
+  "transformers==5.13.1",
+]
 
 [project.optional-dependencies]
 dev = [
