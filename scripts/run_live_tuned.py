@@ -24,12 +24,14 @@ ENDPOINT_QUOTA_CODES = {
     "ml.g5.4xlarge": "L-C1B9A48D",
     "ml.g5.8xlarge": "L-065D610E",
     "ml.g5.12xlarge": "L-65C4BD00",
+    "ml.g6.12xlarge": "L-0A29AACF",
 }
 INSTANCE_ACCELERATORS = {
     "ml.g5.2xlarge": 1,
     "ml.g5.4xlarge": 1,
     "ml.g5.8xlarge": 1,
     "ml.g5.12xlarge": 4,
+    "ml.g6.12xlarge": 4,
 }
 ROLE_NAME = "SageMaker-AutomotiveSales-ExecutionRole"
 TEST_DATA = Path("data/processed/sft/test.jsonl")
