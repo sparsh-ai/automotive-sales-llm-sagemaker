@@ -45,7 +45,7 @@ class ServiceQuotas:
     def __init__(self, *, training_jobs: float, endpoint_instances: float) -> None:
         self.values = {
             "L-92BDBBEF": training_jobs,
-            "L-1928E07B": endpoint_instances,
+            "L-9614C779": endpoint_instances,
         }
 
     def get_service_quota(self, **kwargs: object) -> dict[str, object]:
@@ -113,5 +113,5 @@ def test_assess_preflight_blocks_zero_live_capacity_quotas() -> None:
     assert report.status == "blocked"
     assert report.blockers == [
         "Serverless model customization job quota is below one",
-        "ml.g5.xlarge endpoint quota is below one",
+        "ml.g5.2xlarge endpoint quota is below one",
     ]

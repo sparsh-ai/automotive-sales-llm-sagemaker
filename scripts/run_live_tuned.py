@@ -18,8 +18,8 @@ from sagemaker.serve.model_builder import ModelBuilder
 from automotive_sales_llm.inference import invoke_prompt
 
 REGION = "us-east-1"
-INSTANCE_TYPE = "ml.g5.xlarge"
-ENDPOINT_QUOTA_CODE = "L-1928E07B"
+INSTANCE_TYPE = "ml.g5.2xlarge"
+ENDPOINT_QUOTA_CODE = "L-9614C779"
 ROLE_NAME = "SageMaker-AutomotiveSales-ExecutionRole"
 TEST_DATA = Path("data/processed/sft/test.jsonl")
 MANIFEST_DATA = Path("data/processed/manifests/test.jsonl")

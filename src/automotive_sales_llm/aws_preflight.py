@@ -52,7 +52,7 @@ def assess_preflight(clients: AwsClients) -> PreflightReport:
     roles = _items(clients.iam.list_roles(MaxItems=1000), "Roles")
     buckets = _items(clients.s3.list_buckets(), "Buckets")
     training_job_quota = _quota_value(clients.service_quotas, "L-92BDBBEF")
-    endpoint_quota = _quota_value(clients.service_quotas, "L-1928E07B")
+    endpoint_quota = _quota_value(clients.service_quotas, "L-9614C779")
     hub = clients.sagemaker.describe_hub_content(
         HubName="SageMakerPublicHub",
         HubContentType="Model",
@@ -70,7 +70,7 @@ def assess_preflight(clients: AwsClients) -> PreflightReport:
         ),
         "qwen3_4b_available": hub.get("HubContentStatus") == "Available",
         "model_customization_job_quota": training_job_quota >= 1,
-        "g5_xlarge_endpoint_quota": endpoint_quota >= 1,
+        "g5_2xlarge_endpoint_quota": endpoint_quota >= 1,
     }
     blocker_names = {
         "identity": "AWS identity is unavailable",
@@ -81,7 +81,7 @@ def assess_preflight(clients: AwsClients) -> PreflightReport:
         "model_customization_job_quota": (
             "Serverless model customization job quota is below one"
         ),
-        "g5_xlarge_endpoint_quota": "ml.g5.xlarge endpoint quota is below one",
+        "g5_2xlarge_endpoint_quota": "ml.g5.2xlarge endpoint quota is below one",
     }
     blockers = [blocker_names[key] for key, passed in checks.items() if not passed]
     return PreflightReport(
