@@ -18,8 +18,11 @@ from sagemaker.serve.model_builder import ModelBuilder
 from automotive_sales_llm.inference import invoke_prompt
 
 REGION = "us-east-1"
-INSTANCE_TYPE = "ml.g5.2xlarge"
-ENDPOINT_QUOTA_CODE = "L-9614C779"
+DEFAULT_INSTANCE_TYPE = "ml.g5.2xlarge"
+ENDPOINT_QUOTA_CODES = {
+    "ml.g5.2xlarge": "L-9614C779",
+    "ml.g5.4xlarge": "L-C1B9A48D",
+}
 ROLE_NAME = "SageMaker-AutomotiveSales-ExecutionRole"
 TEST_DATA = Path("data/processed/sft/test.jsonl")
 MANIFEST_DATA = Path("data/processed/manifests/test.jsonl")
@@ -32,17 +35,24 @@ def main() -> None:
     """Deploy one completed SFT package, collect predictions, and delete resources."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--training-job-name", required=True)
+    parser.add_argument(
+        "--instance-type",
+        choices=sorted(ENDPOINT_QUOTA_CODES),
+        default=DEFAULT_INSTANCE_TYPE,
+        help="Quota-positive hosting size; the default preserves the lowest-cost path.",
+    )
     args = parser.parse_args()
+    instance_type = args.instance_type
     session = boto3.Session(region_name=REGION)
     iam = session.client("iam")
     sm = session.client("sagemaker")
     runtime = session.client("sagemaker-runtime")
     quotas = session.client("service-quotas")
     quota = quotas.get_service_quota(
-        ServiceCode="sagemaker", QuotaCode=ENDPOINT_QUOTA_CODE
+        ServiceCode="sagemaker", QuotaCode=ENDPOINT_QUOTA_CODES[instance_type]
     )["Quota"]["Value"]
     if quota < 1:
-        raise RuntimeError(f"{INSTANCE_TYPE} endpoint quota is below one instance")
+        raise RuntimeError(f"{instance_type} endpoint quota is below one instance")
 
     training_job = sm.describe_training_job(TrainingJobName=args.training_job_name)
     if training_job["TrainingJobStatus"] != "Completed":
@@ -76,7 +86,7 @@ def main() -> None:
     builder = ModelBuilder(
         model=model_package,
         role_arn=role_arn,
-        instance_type=INSTANCE_TYPE,
+        instance_type=instance_type,
         sagemaker_session=sagemaker_session,
     )
     builder.accept_eula = True
@@ -85,7 +95,7 @@ def main() -> None:
         builder.build(model_name=model_name)
         builder.deploy(
             endpoint_name=endpoint_name,
-            instance_type=INSTANCE_TYPE,
+            instance_type=instance_type,
             initial_instance_count=1,
             inference_config=ResourceRequirements(
                 requests={"num_accelerators": 1, "num_cpus": 1, "memory": 1_024}
@@ -157,7 +167,7 @@ def main() -> None:
                 {
                     "schema_version": 1,
                     "system": "qwen3-4b-lora-sft",
-                    "instance_type": INSTANCE_TYPE,
+                    "instance_type": instance_type,
                     "started_at": started.isoformat(),
                     "deployed_at": deployed_at.isoformat() if deployed_at else None,
                     "finished_at": finished.isoformat(),
