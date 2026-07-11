@@ -1,0 +1,35 @@
+{
+  "counts": {
+    "test": 300,
+    "train": 2000,
+    "validation": 250
+  },
+  "files": {
+    "manifests/test.jsonl": {
+      "bytes": 167649,
+      "sha256": "b35d823469dd1807618878df27d827266a4e394be1434c8a39d3a5cac338ca0e"
+    },
+    "manifests/train.jsonl": {
+      "bytes": 1115065,
+      "sha256": "35ed02bc66554509fa9271b13c415df111c7804a9f2af6e8368a9fc86289b09a"
+    },
+    "manifests/validation.jsonl": {
+      "bytes": 143687,
+      "sha256": "f7d9680d26cf70cfe5bee9c1ec3be0bf3b7ede409fa50c1d831bb4b6dcc0be45"
+    },
+    "sft/test.jsonl": {
+      "bytes": 352504,
+      "sha256": "c0df040018e113a6c569ddbf58982a3743832f9f1a06ec2777cc9486d573d5e6"
+    },
+    "sft/train.jsonl": {
+      "bytes": 2344405,
+      "sha256": "10567ff1b9b4fa0300d1380736702a5cd9abc6d131dcdc709325269fc593e8a3"
+    },
+    "sft/validation.jsonl": {
+      "bytes": 293481,
+      "sha256": "26b0aec797bfc8d4c8e1cb9c14edba8e38661e7ae095e931f871f381d3f24173"
+    }
+  },
+  "schema_version": 1,
+  "seed": 42
+}
