@@ -22,7 +22,7 @@ aws = [
 ]
 dev = [
   "build==1.5.1",
-  "mypy==2.2.0",
+  "mypy==2.3.0",
   "pip-audit==2.10.1",
   "pytest==9.1.1",
   "ruff==0.15.21",
